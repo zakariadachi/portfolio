@@ -526,27 +526,47 @@ export function TerminalWidget() {
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 font-mono">
-          <span className="text-emerald-400 text-xs shrink-0">guest</span>
-          <span className="text-slate-500 text-xs">$</span>
-          <div className="relative flex-1 flex items-center">
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value)
-                playSound('click')
-              }}
-              onKeyDown={handleKeyDown}
-              disabled={isAiLoading}
-              placeholder={isAiLoading ? 'Waiting for response...' : "Type 'help' or 'ai <question>'"}
-              aria-label="Interactive portfolio terminal command input"
-              spellCheck={false}
-              autoComplete="off"
-              className="w-full bg-transparent text-base sm:text-xs text-white placeholder:text-slate-500 outline-none"
-            />
+        <div className="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#090e1a] px-3 py-2 focus-within:border-sky-500/60 focus-within:ring-1 focus-within:ring-sky-500/25 transition-all font-mono">
+          <div className="flex items-center gap-1 text-xs sm:text-sm shrink-0 select-none">
+            <span className="text-emerald-400 font-medium">guest</span>
+            <span className="text-slate-600">:</span>
+            <span className="text-sky-400">
+              {currentPath.length > 0 ? `~/${currentPath.join('/')}` : '~'}
+            </span>
+            <span className="text-slate-400">$</span>
           </div>
+
+          <input
+            ref={inputRef}
+            type="text"
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value)
+              playSound('click')
+            }}
+            onKeyDown={handleKeyDown}
+            disabled={isAiLoading}
+            placeholder={isAiLoading ? 'Waiting for response...' : "Type 'help' or 'ai <question>'"}
+            aria-label="Interactive portfolio terminal command input"
+            spellCheck={false}
+            autoComplete="off"
+            className="w-full min-w-0 bg-transparent text-base sm:text-sm text-slate-100 placeholder:text-slate-400/75 outline-none"
+          />
+
+          <button
+            type="button"
+            disabled={isAiLoading || !input.trim()}
+            onClick={(e) => {
+              e.stopPropagation()
+              runCommand(input)
+              setInput('')
+              inputRef.current?.focus()
+            }}
+            aria-label="Execute command"
+            className="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-[11px] font-mono text-slate-300 hover:text-sky-300 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+          >
+            Enter ↵
+          </button>
         </div>
       </div>
     </div>

@@ -1,10 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>portfolio</title>
+
+    <title>Zakaria Dachi | Full Stack &amp; Java Backend Developer</title>
+    <meta name="title" content="Zakaria Dachi | Full Stack &amp; Java Backend Developer" />
+    <meta
+      name="description"
+      content="Portfolio of Zakaria Dachi, Full Stack &amp; Java Backend Developer based in Safi, Morocco. Focused on Java, Spring Boot, Spring Security, Angular, REST APIs, and Docker."
+    />
+    <meta
+      name="keywords"
+      content="Zakaria Dachi, Java Backend Developer, Full Stack Developer, Spring Boot, Spring Security, Angular, React, PostgreSQL, Docker, YouCode, Morocco"
+    />
+    <meta name="author" content="Zakaria Dachi" />
+    <meta name="theme-color" content="#090e1a" />
+    <link rel="canonical" href="https://zakariadachi.vercel.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://zakariadachi.vercel.app/" />
+    <meta property="og:title" content="Zakaria Dachi | Full Stack &amp; Java Backend Developer" />
+    <meta
+      property="og:description"
+      content="Full Stack &amp; Java Backend Developer specializing in Java, Spring Boot, Spring Security, Angular, REST APIs, and modern web applications."
+    />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary" />
+    <meta property="twitter:url" content="https://zakariadachi.vercel.app/" />
+    <meta property="twitter:title" content="Zakaria Dachi | Full Stack &amp; Java Backend Developer" />
+    <meta
+      property="twitter:description"
+      content="Full Stack &amp; Java Backend Developer specializing in Java, Spring Boot, Spring Security, Angular, and REST APIs."
+    />
+
+    <!-- Typography: Space Grotesk, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash: Dark Mode by default -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var root = document.documentElement;
+          if (saved === 'light') {
+            root.classList.remove('dark');
+            root.setAttribute('data-theme', 'light');
+          } else {
+            root.classList.add('dark');
+            root.setAttribute('data-theme', 'dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

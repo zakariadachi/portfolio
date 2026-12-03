@@ -1,16 +1,25 @@
-# React + Vite
+# Zakaria Dachi — Developer Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portfolio personnel de **Zakaria Dachi** (*Full Stack Developer | Java Backend Developer*).
 
-Currently, two official plugins are available:
+## Architecture
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `src/data/` : Données centralisées (`profile.js`, `skills.js`, `projects.js`, `experience.js`, `terminalData.js`)
+- `src/components/` : Composants réutilisables (`Navbar`, `TerminalWidget`, `ProjectCard`, `MatrixRain`, `Icons`, `SectionHeader`)
+- `src/sections/` : Sections de la page (`HeroSection`, `AboutSection`, `SkillsSection`, `ProjectsSection`, `ExperienceSection`, `ContactSection`, `Footer`)
+- `src/hooks/` : Hooks React (`useTheme`, `useReducedMotion`, `useTerminalSounds`)
+- `src/services/` : Client ZakOS AI (`aiService.js`) avec fallback hors ligne
+- `api/ai.js` : Fonction Serverless Vercel sécurisée pour Gemini (`GEMINI_API_KEY`)
 
-## React Compiler
+## Scripts
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+npm run lint
+npm run build
+```
 
-## Expanding the ESLint configuration
+## Variables d'environnement (Vercel)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `GEMINI_API_KEY` : Clé API Google Gemini utilisée uniquement côté serveur dans `api/ai.js` lorsque la commande `ai <question>` est invoquée dans le terminal. Si cette variable n'est pas configurée, le terminal continue de fonctionner normalement avec la base de connaissances hors ligne.

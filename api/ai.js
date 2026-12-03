@@ -1,13 +1,14 @@
 /**
  * Vercel Serverless Function: /api/ai
- * Secure proxy for ZakOS AI using server-side GEMINI_API_KEY.
+ * Secure proxy for ZakOS AI using server-side GROQ_API_KEY.
  * Includes basic per-IP sliding-window rate limiting and graceful error handling.
  */
 
 const RATE_LIMIT_WINDOW_MS = 60 * 1000
 const RATE_LIMIT_MAX_PER_WINDOW = 8
 const MAX_PROMPT_LENGTH = 500
-const GEMINI_TIMEOUT_MS = 10000
+const GROQ_TIMEOUT_MS = 10000
+const GROQ_MODEL = 'llama-3.1-8b-instant'
 
 // In-memory store per warm serverless instance to mitigate burst abuse
 const rateLimitBuckets = new Map()
@@ -106,62 +107,66 @@ export default async function handler(req, res) {
     })
   }
 
-  const apiKey = process.env.GEMINI_API_KEY
+  const apiKey = process.env.GROQ_API_KEY
   if (!apiKey) {
     return res.status(503).json({
       error: 'AI_UNAVAILABLE',
-      message: 'Live Gemini AI is not configured on this deployment. Using offline mode.',
+      message: 'Live Groq AI is not configured on this deployment. Using offline mode.',
     })
   }
 
   const prompt = rawPrompt.slice(0, MAX_PROMPT_LENGTH)
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
+  const url = 'https://api.groq.com/openai/v1/chat/completions'
 
   const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS)
+  const timeoutId = setTimeout(() => controller.abort(), GROQ_TIMEOUT_MS)
 
   try {
-    const geminiResponse = await fetch(url, {
+    const groqResponse = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
       signal: controller.signal,
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        systemInstruction: { parts: [{ text: ZAKARIA_CONTEXT }] },
-        generationConfig: {
-          temperature: 0.6,
-          maxOutputTokens: 350,
-        },
+        model: GROQ_MODEL,
+        messages: [
+          { role: 'system', content: ZAKARIA_CONTEXT },
+          { role: 'user', content: prompt },
+        ],
+        temperature: 0.6,
+        max_tokens: 350,
       }),
     })
 
     clearTimeout(timeoutId)
 
-    if (geminiResponse.status === 429) {
+    if (groqResponse.status === 429) {
       return res.status(429).json({
         error: 'QUOTA_EXCEEDED',
-        message: 'Gemini API quota temporarily exceeded. Falling back to offline mode.',
+        message: 'Groq API rate limit or quota exceeded. Falling back to offline mode.',
       })
     }
 
-    if (!geminiResponse.ok) {
+    if (!groqResponse.ok) {
       return res.status(502).json({
         error: 'UPSTREAM_ERROR',
-        message: 'Gemini service is temporarily unavailable. Falling back to offline mode.',
+        message: 'Groq service is temporarily unavailable. Falling back to offline mode.',
       })
     }
 
-    const data = await geminiResponse.json()
-    const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+    const data = await groqResponse.json()
+    const answer = data?.choices?.[0]?.message?.content?.trim()
 
     if (!answer) {
       return res.status(502).json({
         error: 'EMPTY_RESPONSE',
-        message: 'Received an empty response from Gemini. Falling back to offline mode.',
+        message: 'Received an empty response from Groq. Falling back to offline mode.',
       })
     }
 
-    return res.status(200).json({ answer, source: 'gemini' })
+    return res.status(200).json({ answer, source: 'groq' })
   } catch (error) {
     clearTimeout(timeoutId)
     const isTimeout = error?.name === 'AbortError'
